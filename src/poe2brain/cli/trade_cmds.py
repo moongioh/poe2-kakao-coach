@@ -1302,7 +1302,10 @@ def trade_plan_cmd(
     _run_cli(json_output, _compute, _render)
 
 
-stash_app = typer.Typer(help="Local history of pasted stash dumps.", no_args_is_help=True)
+stash_app = typer.Typer(
+    help="Scan stash tabs for valuable Rares and keep a local history of pasted dumps.",
+    no_args_is_help=True,
+)
 trade_app.add_typer(stash_app, name="stash")
 
 
@@ -1394,6 +1397,236 @@ def stash_diff_cmd(
         lambda: stash_history(trade_league(league), compare_to),
         lambda data: _render_stash_diff(data["diff"]),
     )
+
+
+_SCAN_BUCKET_TAGS = {
+    "jackpot_underpriced": "🔥저평가",
+    "craft_finish_ev": "🔨마감",
+    "sell_instant": "💰판매",
+    "high_variance_id_or_unveil": "감정·공개",
+    "salvage_or_vendor": "정리",
+}
+
+RaresOnlyOpt = Annotated[
+    bool,
+    typer.Option(
+        "--rares-only/--include-currency",
+        help="Scan Rare gear, jewels, tablets and waystones, or every item with stackables.",
+    ),
+]
+ScanMinExaltedOpt = Annotated[
+    float, typer.Option("--min-exalted", help="Worth selling from this many Exalted Orbs.")
+]
+ScanMinScoreOpt = Annotated[
+    float, typer.Option("--min-score", help="Local score (0-100) an item needs to be kept.")
+]
+ScanTopOpt = Annotated[
+    int, typer.Option("--top", min=0, help="Most items to price with live trade searches.")
+]
+ScanLiveOpt = Annotated[
+    bool, typer.Option("--live-trade/--no-live-trade", help="Price the best items live.")
+]
+EvalBuildOpt = Annotated[
+    bool, typer.Option("--eval-build", help="Compare the best items with the loaded PoB2 build.")
+]
+BuildPathOpt = Annotated[
+    str | None,
+    typer.Option("--build", help="PoB2 file or code to compare with. Implies --eval-build."),
+]
+# Trade2 allows a few searches per minute. A terminal user can wait for the rest.
+_SCAN_RATE_LIMIT_WAIT_SECONDS = 300.0
+
+
+def _scan_next_step(entry: dict[str, Any]) -> str:
+    match entry["bucket"]:
+        case "jackpot_underpriced":
+            step = "바로 빼서 가격 올리기"
+        case "craft_finish_ev":
+            step = f"빈 옵션 채워 팔기 ({entry['open_prefixes']}P/{entry['open_suffixes']}S)"
+        case "sell_instant":
+            step = "판매 등록" if entry["estimated_exalted"] is not None else "시세 직접 확인"
+        case "high_variance_id_or_unveil":
+            step = "감정하거나 훼손 옵션 공개"
+        case _:
+            step = "헐값 탭에 두거나 상점행"
+    return f"착용 비교 후 {step}" if entry["is_build_upgrade"] else step
+
+
+def _render_stash_scan(data: dict[str, Any]) -> None:
+    from rich.markup import escape
+
+    target = data["account"] or "복사한 아이템"
+    table = Table(
+        title=(
+            f"{escape(target)} · {data['league']} · {data['scanned_count']}개 검사, "
+            f"{len(data['entries'])}개 통과, {data['live_priced_count']}개 시세 조회"
+        )
+    )
+    table.add_column("#", justify="right", style="dim")
+    table.add_column("태그", no_wrap=True)
+    table.add_column("탭 (x, y)", style="cyan")
+    table.add_column("아이템", style="bold")
+    for column in ("점수", "등록가", "시세"):
+        table.add_column(column, justify="right")
+    table.add_column("다음 할 일")
+    for entry in data["entries"]:
+        tags = [_SCAN_BUCKET_TAGS[entry["bucket"]]]
+        if entry["is_build_upgrade"]:
+            tags.append("⭐내빌드")
+        spot = "-"
+        if entry["stash_name"]:
+            spot = f"{entry['stash_name']} ({entry['stash_x']}, {entry['stash_y']})"
+        listed = "-"
+        if entry["listed_price_amount"] is not None:
+            listed = f"{entry['listed_price_amount']:g} {entry['listed_price_currency']}"
+        value = "-"
+        if entry["estimated_exalted"] is not None:
+            value = f"{entry['estimated_exalted']:,.1f} Ex"
+            if entry["estimated_divine"] is not None:
+                value += f"\n{entry['estimated_divine']:.2f} Div"
+        name = escape(entry["item_label"])
+        if entry["trade_url"]:
+            name = f"[link={entry['trade_url']}]{name}[/link]"
+        table.add_row(
+            str(entry["rank"]),
+            "\n".join(tags),
+            escape(spot),
+            name,
+            "-" if entry["rarity"] == "currency" else f"{entry['local_score']:.0f}",
+            listed,
+            value,
+            _scan_next_step(entry),
+        )
+    console.print(table)
+    # Full addresses go below the table, where a narrow terminal cannot cut them.
+    for entry in data["entries"]:
+        if entry["trade_url"]:
+            console.print(f"  {entry['rank']}. {entry['trade_url']}", markup=False, soft_wrap=True)
+    if data["culled"]:
+        console.print(f"  점수 {data['min_local_score']:g}점 미만 {len(data['culled'])}개 제외")
+    for note in data["notes"]:
+        console.print(f"  {note}", markup=False)
+
+
+@stash_app.command("scan")
+def stash_scan_cmd(
+    account: Annotated[
+        str | None, typer.Option("--account", help="Account name, for example Name#1234.")
+    ] = None,
+    file_path: Annotated[
+        Path | None, typer.Option("--file", "-f", help="Scan a saved Ctrl+C dump instead.")
+    ] = None,
+    tab: Annotated[str | None, typer.Option("--tab", help="Part of the stash tab name.")] = None,
+    league: Annotated[str, typer.Option("--league", help="PoE2 league name.")] = DEFAULT_LEAGUE,
+    rares_only: RaresOnlyOpt = True,
+    min_exalted: ScanMinExaltedOpt = 20.0,
+    min_score: ScanMinScoreOpt = 45.0,
+    top: ScanTopOpt = 15,
+    max_fetch: Annotated[
+        int, typer.Option("--max-fetch", min=1, help="Most public listings to read.")
+    ] = 50,
+    live_trade: ScanLiveOpt = True,
+    eval_build: EvalBuildOpt = False,
+    build: BuildPathOpt = None,
+    json_output: JsonOpt = False,
+) -> None:
+    """Find valuable or underpriced Rares in public stash tabs or a saved dump."""
+
+    def _compute() -> dict[str, Any]:
+        from poe2brain.mcp import trade_tools
+
+        options: dict[str, Any] = {
+            "league": league,
+            "rares_only": rares_only,
+            "min_exalted": min_exalted,
+            "min_score": min_score,
+            "top_n": top,
+            "live_trade": live_trade,
+            "eval_build": eval_build,
+            "build_path": build,
+            "rate_limit_wait_seconds": _SCAN_RATE_LIMIT_WAIT_SECONDS,
+        }
+        if file_path is None:
+            if not account:
+                raise ValueError("Give --account Name#1234 or --file <dump.txt>.")
+            return trade_tools.execute_scan_public_stash(
+                account=account, tab=tab, max_fetch=max_fetch, **options
+            )
+        if tab:
+            raise ValueError("A saved dump has no tab names. Use --tab with --account.")
+        from poe2brain.trade.stash_scanner import stash_items_from_dump
+
+        items, notes = stash_items_from_dump(_read_item_input(file_path=file_path) or "")
+        report = trade_tools.execute_scan_stash_items(items, account=account, **options)
+        report["notes"] = [*notes, *report["notes"]]
+        return report
+
+    _run_cli(json_output, _compute, _render_stash_scan)
+
+
+@stash_app.command("collect")
+def stash_collect_cmd(
+    league: Annotated[str, typer.Option("--league", help="PoE2 league name.")] = DEFAULT_LEAGUE,
+    rares_only: RaresOnlyOpt = True,
+    min_exalted: ScanMinExaltedOpt = 20.0,
+    min_score: ScanMinScoreOpt = 45.0,
+    top: ScanTopOpt = 15,
+    live_trade: ScanLiveOpt = True,
+    eval_build: EvalBuildOpt = False,
+    build: BuildPathOpt = None,
+    save: Annotated[
+        Path | None,
+        typer.Option("--save", help="Write the copied items here for `stash scan --file`."),
+    ] = None,
+    max_items: Annotated[
+        int | None, typer.Option("--max-items", min=1, help="Stop after this many items.")
+    ] = None,
+    idle_timeout: Annotated[
+        float | None, typer.Option("--idle-timeout", min=1, help="Stop after idle seconds.")
+    ] = None,
+    json_output: JsonOpt = False,
+) -> None:
+    """Score each item you copy with Ctrl+C from a private tab, then price the best ones."""
+
+    def _compute() -> dict[str, Any]:
+        from poe2brain.mcp import trade_tools
+        from poe2brain.trade.stash_scanner import collect_clipboard_items
+
+        def _announce(number: int, item: Any, score: Any) -> None:
+            parsed = item.parsed_item
+            title = " ".join(filter(None, (parsed.name, parsed.base_type)))
+            typer.echo(
+                f"[{number}] {score.local_score:.0f}점 | {parsed.rarity.value.title()} {title}",
+                err=True,
+            )
+
+        typer.echo(
+            "게임에서 아이템 위에 마우스를 올리고 Ctrl+C를 누르십시오. "
+            "끝내려면 이 창에서 Ctrl+C를 누릅니다.",
+            err=True,
+        )
+        items = collect_clipboard_items(
+            on_item=_announce, max_items=max_items, idle_timeout=idle_timeout
+        )
+        if save is not None and items:
+            save.write_text(
+                "\n\n".join(item.raw_text.strip() for item in items) + "\n", encoding="utf-8"
+            )
+            typer.echo(f"{len(items)}개를 {save}에 저장했습니다.", err=True)
+        return trade_tools.execute_scan_stash_items(
+            items,
+            league=league,
+            rares_only=rares_only,
+            min_exalted=min_exalted,
+            min_score=min_score,
+            top_n=top,
+            live_trade=live_trade,
+            eval_build=eval_build,
+            build_path=build,
+            rate_limit_wait_seconds=_SCAN_RATE_LIMIT_WAIT_SECONDS,
+        )
+
+    _run_cli(json_output, _compute, _render_stash_scan)
 
 
 @trade_app.command("triage")

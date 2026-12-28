@@ -72,6 +72,15 @@ _MODULE_EXPORTS: dict[str, tuple[str, ...]] = {
         "open_trade_links",
         "search_trade_stats",
     ),
+    "poe2brain.trade.stash_scanner": (
+        "StashItem",
+        "StashScanReport",
+        "collect_clipboard_items",
+        "fetch_account_stash_items",
+        "scan_public_stash",
+        "scan_stash_items",
+        "score_rare_item_locally",
+    ),
     "poe2brain.trade.stat_matcher": (
         "MatchedStat",
         "NaturalStatCandidate",

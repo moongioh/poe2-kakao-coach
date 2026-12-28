@@ -32,6 +32,16 @@ def _clipboard_command() -> list[str]:
     raise ValueError("Install xclip or wl-clipboard to use --clipboard on Linux.")
 
 
+def clipboard_change_token() -> int | None:
+    """Return a number that changes with the clipboard, or None where the OS has none."""
+    if os.name != "nt":
+        return None
+    import ctypes
+
+    # Zero means the window station is not accessible.
+    return int(ctypes.windll.user32.GetClipboardSequenceNumber()) or None
+
+
 def read_system_clipboard() -> str:
     """Return the clipboard text. Raise `ValueError` when it holds no text."""
     try:

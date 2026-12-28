@@ -66,6 +66,7 @@ EXPECTED_MCP_TOOL_NAMES: list[str] = [
     "poe2_find_upgrades",
     "poe2_plan_upgrades",
     "poe2_triage_dump",
+    "poe2_scan_public_stash",
     "poe2_trade_link",
     "poe2_craft_odds",
     "poe2_craft_plan",
@@ -99,7 +100,7 @@ EXPECTED_SUBMODULES: tuple[str, ...] = (
 def test_mcp_tool_registry_exact_count_and_names(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("POE2BRAIN_MCP_PROFILE", raising=False)
     registered_names = [fn.__name__ for fn in common.full_registry()]
-    assert len(registered_names) == 64
+    assert len(registered_names) == 65
     assert registered_names == EXPECTED_MCP_TOOL_NAMES
 
     full_tools = [t.name for t in mcp.get_mcp_server("full")._tool_manager.list_tools()]

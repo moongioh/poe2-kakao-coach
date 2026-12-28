@@ -13,7 +13,7 @@ This fork adds the Kakao Games realm, Korean `Ctrl+C` / `Ctrl+Alt+C` item text a
 [![CI (Windows + macOS)](https://img.shields.io/github/actions/workflow/status/lifan-builds/poe2brain/ci.yml?branch=main&style=flat-square&label=CI%20Windows%20%2B%20macOS)](https://github.com/lifan-builds/poe2brain/actions/workflows/ci.yml)
 [![Benchmark](https://img.shields.io/badge/PoE2Bench-27.3%25%20%E2%86%92%20100%25-22c55e?style=flat-square)](#benchmark-how-accurate-is-poe2brain)
 [![Game](https://img.shields.io/badge/Game-Path%20of%20Exile%202-d4a24c?style=flat-square)](https://github.com/lifan-builds/poe2brain)
-[![64 MCP tools and 148 CLI commands](https://img.shields.io/badge/64%20MCP%20tools-148%20CLI%20commands-38bdf8?style=flat-square)](#11-mcp-tool--cli-command-reference)
+[![65 MCP tools and 150 CLI commands](https://img.shields.io/badge/65%20MCP%20tools-150%20CLI%20commands-38bdf8?style=flat-square)](#11-mcp-tool--cli-command-reference)
 [![Platforms](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square)](#60-second-quickstart)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab?style=flat-square)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-e11d48?style=flat-square)](LICENSE)
@@ -45,7 +45,7 @@ This fork adds the Kakao Games realm, Korean `Ctrl+C` / `Ctrl+Alt+C` item text a
 
 General-purpose LLMs constantly hallucinate **Path of Exile 1** mechanics onto **Path of Exile 2** — quoting `75%` Block caps, Scouring Orbs, Crafting Bench mods, removed Homogenising Omens, or fake PoB-warrior DPS inflated by unsustainable flasks and 100% Shock.
 
-**`poe2brain`** replaces guesswork with a single typed Python 3.12+ engine exposing **64 MCP tools** (`poe2brain-mcp`) and **148 CLI commands** (`poe2 ... --json`) backed by live headless **PathOfBuilding-PoE2**, a synced offline PoE2 SQLite + FTS5 database, official `trade2` pricing, exact crafting probability solvers, and a self-validating loot filter studio.
+**`poe2brain`** replaces guesswork with a single typed Python 3.12+ engine exposing **65 MCP tools** (`poe2brain-mcp`) and **150 CLI commands** (`poe2 ... --json`) backed by live headless **PathOfBuilding-PoE2**, a synced offline PoE2 SQLite + FTS5 database, official `trade2` pricing, exact crafting probability solvers, and a self-validating loot filter studio.
 
 | Problem Players & AI Agents Hit | Generic LLM / Ad-Hoc Scripts | `poe2brain` (PoE2) |
 | :--- | :--- | :--- |
@@ -197,8 +197,8 @@ uv run poe2 filter restyle my_build.filter --base-only --look "obsidian gold" --
 ```mermaid
 flowchart TB
     A["AI Agents & Players<br/>Claude Code · Cursor · Antigravity · Codex · Devin · Terminal"]
-    A -->|JSON-first CLI| CLI["poe2 (148 commands)"]
-    A -->|stdio MCP| MCP["poe2brain-mcp (6 core / 64 full)"]
+    A -->|JSON-first CLI| CLI["poe2 (150 commands)"]
+    A -->|stdio MCP| MCP["poe2brain-mcp (6 core / 65 full)"]
     CLI --> CORE["Typed Python 3.12+ Domain Core"]
     MCP --> CORE
 
@@ -292,7 +292,7 @@ A terminal prompts for the game realm on first use. Switch later with `poe2 init
 
 Run `poe2 setup-mcp` and restart your client. The default **6 core tools** are `poe2_status`, `poe2_search_knowledge`, `poe2_pob_audit`, `poe2_ninja_search`, `poe2_trade_link` and `poe2_module`. Pass a build code or URL as `source` to audit it directly.
 
-For the other 59 tools, send these arguments to `poe2_module`. Use the exact name from the directory and load only the schema you need.
+For the other 60 tools, send these arguments to `poe2_module`. Use the exact name from the directory and load only the schema you need.
 
 ```jsonl
 {"action":"list"}
@@ -368,7 +368,7 @@ For base searches use `--empty-prefix`, `--empty-suffix`, `--prefix-count`, `--s
 
 For a weighted search, add `--adaptive` to `poe2 trade link`. It aims for 10–35 Instant Buyout listings (`status=securable`). Check `convergence.eligible_count` for the number that passed local checks. Separate CLI and MCP processes share two-minute price and character snapshots. Use `--no-cache` or MCP `bypass_cache=true` to refresh.
 
-The **64 MCP tools** and **148 CLI commands** share the same engine. The CLI adds local utilities including `trade picks`, `ninja heatmap`, `filter simulate`, `craft mods`, `pob equip`, `pob slots`, `ninja anomalies` and `translate`. Use `--compact`, `--fields <dot.paths>`, `--json-out <file>`, `--max-bytes <N>` or `--full` with `--json`.
+The **65 MCP tools** and **150 CLI commands** share the same engine. The CLI adds local utilities including `trade picks`, `ninja heatmap`, `filter simulate`, `craft mods`, `pob equip`, `pob slots`, `ninja anomalies` and `translate`. Use `--compact`, `--fields <dot.paths>`, `--json-out <file>`, `--max-bytes <N>` or `--full` with `--json`.
 
 The three optimization previews use a scratch copy of the loaded slot. `max_evals` (`--max-evals`) counts the baseline, candidate builds and verification. A point budget counts refunds plus additions. Attribute requirements always apply. Use `cap_resists` for PoB's elemental caps and `min_life` for a Life floor.
 
@@ -379,7 +379,7 @@ Each `poe2 guide save Spark --slot main --notes "Mapping setup"` adds JSON and s
 Run `poe2 pob slots sync --to ~/Dropbox/Builds` on one machine and `poe2 pob slots sync --from ~/Dropbox/Builds` on another. The folder can also be a local Git checkout you push yourself. Only slots, checkpoints and guides go under `PATH/poe2brain/`. Each transfer saves slot versions as SHA-256-named XML checkpoints. Last common hashes stay in the user config directory under `poe2brain/slots_sync.json`. Destination-only edits are skipped. Divergent edits keep both versions and report their paths. To resolve a conflict, put the chosen version on both sides and sync again. Sync never propagates deletions or handles credentials.
 
 <details>
-<summary><strong>Expand / Collapse Full 64-Tool Reference Table</strong></summary>
+<summary><strong>Expand / Collapse Full 65-Tool Reference Table</strong></summary>
 
 | Pillar | MCP Tool (`poe2brain`) | CLI Command (`uv run ...`) | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -456,6 +456,7 @@ Run `poe2 pob slots sync --to ~/Dropbox/Builds` on one machine and `poe2 pob slo
 | **Trade** | `poe2_parse_item` | `poe2 trade parse [--file <path> \| --text "<ctrl_c>"] --json` | Parse EN/ZH PoE2 `Ctrl+C` / `Ctrl+Alt+C` text into `ParsedItem` and PoB2 `Item.lua` text. RU, KO and JA item and base names resolve to English. |
 | **Trade** | `poe2_parse_item(item_text=..., slot="main")` | `poe2 trade import-text - --slot main --json` | Paste EN/CN items with their rarity headers into stdin. Add an optional line like `Price: 2 divine` per item. Local PoB2 ranks swaps by DPS change and reports EHP changes and errors. Missing prices stay null. No live prices or currency conversions. |
 | **Trade** | `poe2_price_check` | `poe2 trade check [--file <path> \| --text "<ctrl_c>"] [--include-whisper] [--league "<league>"] --json` | 3-tier price check using buyout listings by default and exchange quotes with price-fixer outlier warnings. |
+| **Trade** | `poe2_scan_public_stash` | `poe2 trade stash scan --account "Name#1234" [--tab <text>] [--include-currency] [--min-exalted 20] [--min-score 45] [--top 15] [--max-fetch 50] [--no-live-trade] [--eval-build] [--build <path>] --json`<br>`poe2 trade stash scan --file dump.txt`<br>`poe2 trade stash collect [--save dump.txt]` | Score the Rares in public stash tabs locally, then price the best ones with live comparables. `underpriced_alert` marks items listed far below them. `stash collect` does the same for items you copy with Ctrl+C from a private tab. |
 | **Trade** | `poe2_triage_dump` | `poe2 trade triage [--file <path> \| --text "<multi_item_dump>"] [--min-exalted 5.0] [--include-whisper] [--live-trade/--no-live-trade] --json`<br>`poe2 trade stash track --file dump.txt`<br>`poe2 trade stash history`<br>`poe2 trade stash diff [--compare-to TIMESTAMP]` | Classify pasted dumps. Enable `track=True` or run `stash track` to save the paste and quotes in `POE2BRAIN_CACHE_DIR/stash.sqlite` by league. Use `compare_to="previous"` or a history timestamp. Added units use current prices, removed units use earlier prices and retained units show price changes. Totals are null for incomplete quotes. |
 | **Trade** | `poe2_trade_link` | `poe2 trade link [--preset triple_flat_ring] [--category ring] [--stat ...] [--any-stat ... --min-any 3] [--weight ...] [--exclude ...] [--max-price 5d] [--want/--have ...] [--live/--offline] --json` | Auto-generate verified Trade2 search or bulk exchange URLs for any item/stat/tier/crafting/endgame scenario with composable AND/COUNT/WEIGHT/NOT groups, stat lookup, and presets. |
 | **Trade** | `poe2_find_upgrades` | `poe2 trade upgrades --equip-slot "<slot>" [--include-unfinished] [--stat "movement speed >= 25"] [--max-exalted 50] [--min-spirit 0] [--include-whisper] [--normalize-topoff/--no-normalize-topoff] [--slot main] --json` | Query live `trade2` for slot upgrades, evaluate raw & craft-topped-off (`20%` Quality + Greater Runes) stats in PoB2, and rank by true all-in ROI. `include_unfinished=True` compares complete asks with listings missing one targeted affix plus expected Exalted Orb or Essence spend. |

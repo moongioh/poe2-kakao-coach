@@ -11,6 +11,7 @@ Based on poe2brain by lifan-builds (https://github.com/lifan-builds/poe2brain)
 | 카카오게임즈 서버 | `poe2 init kakao`를 실행하면 거래소 링크가 `poe.kakaogames.com/trade2`로 만들어집니다. |
 | 한국어 아이템 텍스트 | 게임에서 `Ctrl+C`나 `Ctrl+Alt+C`로 복사한 한국어 아이템을 바로 분석합니다. |
 | `--clipboard` | `poe2 trade parse`와 `poe2 trade check`가 클립보드를 직접 읽습니다. |
+| 창고 스캐너 | `poe2 trade stash scan`과 `collect`가 창고에서 값나가는 희귀 아이템을 골라냅니다. |
 | 한국어 리그 이름 | `정복자`, `스탠다드`, `하코`, `소자` 같은 이름을 리그로 알아듣습니다. |
 
 ## 설치
@@ -59,6 +60,23 @@ poe2 trade link --base "Spectral Kris" --league "정복자"
 ```
 
 링크는 `poe.kakaogames.com/trade2`로 열립니다. 시세와 매물 데이터는 공식 거래소 API(`www.pathofexile.com/api/trade2`)에서 가져옵니다.
+
+## 창고에서 값나가는 희귀 아이템 찾기
+
+희귀 장비·주얼·서판·높은 단계 경로석을 골라내는 기능입니다. 화폐·룬·징조는 알바의 화폐 거래소가 더 빠르므로 기본으로 제외합니다.
+
+```powershell
+poe2 trade stash scan --account "계정이름#1234" --tab "덤프"   # 공개 탭
+poe2 trade stash collect                                       # 비공개 탭
+```
+
+- `scan`은 공식 거래소 검색으로 공개 탭을 읽습니다. 가격을 매기지 않은 아이템도 포함합니다.
+- `collect`는 게임에서 직접 `Ctrl+C`로 복사한 아이템을 하나씩 점수로 보여 줍니다. 끝내려면 PowerShell 창에서 `Ctrl+C`를 누릅니다.
+- 먼저 PC에서 0~100점을 매기고, 45점 이상 중 상위 15개만 거래소에서 시세를 조회합니다. 점수는 조회 순서를 정하는 기준이며 가격이 아닙니다.
+- `🔥저평가`는 시세가 등록가의 2.5배 이상이면서 `--min-exalted`(기본 20) 이상인 아이템입니다.
+- `--eval-build`를 붙이면 불러온 PoB2 빌드와 비교해 `⭐내빌드`를 표시합니다.
+
+로그인 쿠키(`POESESSID`)를 쓰지 않습니다. 키 입력을 대신하거나 게임 메모리·화면을 읽지도 않습니다.
 
 ## 알아둘 점
 

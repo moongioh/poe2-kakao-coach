@@ -2618,6 +2618,57 @@
             }
           },
           {
+            "name": "poe2_scan_public_stash",
+            "description": "Find underpriced or valuable Rares in an account's public stash tabs.",
+            "inputSchema": {
+              "properties": {
+                "account": {
+                  "type": "string"
+                },
+                "tab": {
+                  "type": "string"
+                },
+                "league": {
+                  "type": "string"
+                },
+                "rares_only": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "min_exalted": {
+                  "default": 20.0,
+                  "type": "number"
+                },
+                "min_score": {
+                  "default": 45.0,
+                  "type": "number"
+                },
+                "top_n": {
+                  "default": 15,
+                  "type": "integer"
+                },
+                "max_fetch": {
+                  "default": 50,
+                  "type": "integer"
+                },
+                "live_trade": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "eval_build": {
+                  "type": "boolean"
+                },
+                "build_path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "account"
+              ],
+              "type": "object"
+            }
+          },
+          {
             "name": "poe2_trade_link",
             "description": "Curate Top-K value picks or build Trade2 links.",
             "inputSchema": {

@@ -69,6 +69,7 @@ TOOL_MODULES = {
     "poe2_find_upgrades": "trade",
     "poe2_plan_upgrades": "trade",
     "poe2_triage_dump": "trade",
+    "poe2_scan_public_stash": "trade",
     "poe2_trade_link": "trade",
     "poe2_craft_odds": "crafting",
     "poe2_craft_plan": "crafting",

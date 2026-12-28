@@ -1082,6 +1082,110 @@ def poe2_triage_dump(
     )
 
 
+def execute_scan_public_stash(
+    *,
+    account: str,
+    tab: str | None = None,
+    league: str = DEFAULT_LEAGUE,
+    rares_only: bool = True,
+    min_exalted: float = 20.0,
+    min_score: float = 45.0,
+    top_n: int = 15,
+    max_fetch: int = 50,
+    live_trade: bool = True,
+    eval_build: bool = False,
+    build_path: str | None = None,
+    rate_limit_wait_seconds: float = 0.0,
+) -> dict[str, Any]:
+    from poe2brain.trade.stash_scanner import scan_public_stash
+
+    advisor = common.get_trade_advisor()
+    report = scan_public_stash(
+        account,
+        client=common.get_trade2_client(),
+        advisor=advisor,
+        league=trade_league(league),
+        tab=tab,
+        rares_only=rares_only,
+        max_fetch=max_fetch,
+        min_exalted=min_exalted,
+        min_local_score=min_score,
+        top_n=top_n,
+        live_trade=live_trade,
+        eval_build=eval_build,
+        build_path=build_path,
+        build_service=common.get_build_service,
+        rate_limit_wait_seconds=rate_limit_wait_seconds,
+    )
+    return report.model_dump(mode="json")
+
+
+def execute_scan_stash_items(
+    items: Sequence[Any],
+    *,
+    account: str | None = None,
+    league: str = DEFAULT_LEAGUE,
+    rares_only: bool = True,
+    min_exalted: float = 20.0,
+    min_score: float = 45.0,
+    top_n: int = 15,
+    live_trade: bool = True,
+    eval_build: bool = False,
+    build_path: str | None = None,
+    rate_limit_wait_seconds: float = 0.0,
+) -> dict[str, Any]:
+    """Scan `StashItem`s that came from a saved dump or the clipboard collector."""
+    from poe2brain.trade.stash_scanner import scan_stash_items
+
+    report = scan_stash_items(
+        items,
+        advisor=common.get_trade_advisor() if live_trade else None,
+        league=trade_league(league),
+        rares_only=rares_only,
+        min_exalted=min_exalted,
+        min_local_score=min_score,
+        top_n=top_n,
+        live_trade=live_trade,
+        eval_build=eval_build,
+        build_path=build_path,
+        build_service=common.get_build_service,
+        own_account=account,
+        rate_limit_wait_seconds=rate_limit_wait_seconds,
+    )
+    return report.model_dump(mode="json")
+
+
+def poe2_scan_public_stash(
+    account: str,
+    tab: str | None = None,
+    league: str = DEFAULT_LEAGUE,
+    rares_only: bool = True,
+    min_exalted: float = 20.0,
+    min_score: float = 45.0,
+    top_n: int = 15,
+    max_fetch: int = 50,
+    live_trade: bool = True,
+    eval_build: bool = False,
+    build_path: str | None = None,
+) -> dict[str, Any]:
+    """Find underpriced or valuable Rares in an account's public stash tabs."""
+    return common._safe_tool_call(
+        lambda: execute_scan_public_stash(
+            account=account,
+            tab=tab,
+            league=league,
+            rares_only=rares_only,
+            min_exalted=min_exalted,
+            min_score=min_score,
+            top_n=top_n,
+            max_fetch=max_fetch,
+            live_trade=live_trade,
+            eval_build=eval_build,
+            build_path=build_path,
+        )
+    )
+
+
 def execute_trade_link(
     *,
     preset: str | None = None,
