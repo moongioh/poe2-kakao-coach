@@ -17,13 +17,16 @@ Based on poe2brain by lifan-builds (https://github.com/lifan-builds/poe2brain)
 
 Windows 10·11 기준의 자세한 순서는 [카카오 Windows 빠른 시작](docs/ko/QUICKSTART_KAKAO_WINDOWS.md)에 있습니다. 이 포크는 PyPI에 올라가 있지 않으므로 저장소를 내려받아 설치합니다. PyPI의 `poe2brain`은 원본이며 이 포크의 기능이 없습니다.
 
-저장소 폴더에서 `uv`로 설치합니다.
+저장소를 내려받아 `uv`로 설치합니다.
 
 ```powershell
+git clone https://github.com/moongioh/poe2-kakao-coach.git
+cd poe2-kakao-coach
 uv sync
 uv run poe2 init kakao
 uv run poe2 bootstrap pob2
 uv run poe2 setup-skill
+uv run poe2 setup-mcp
 ```
 
 `pip`을 쓸 때는 Python 3.12 이상이 필요합니다.

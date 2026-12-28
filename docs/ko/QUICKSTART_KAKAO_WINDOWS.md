@@ -6,10 +6,10 @@ Based on poe2brain by lifan-builds (https://github.com/lifan-builds/poe2brain)
 
 ## 1. 저장소 받기
 
-[Git](https://git-scm.com/download/win)을 설치하고 PowerShell에서 이 포크의 저장소를 받습니다. `<저장소 주소>`에는 이 포크의 주소를 넣습니다.
+[Git](https://git-scm.com/download/win)을 설치하고 PowerShell에서 이 포크 저장소를 받습니다.
 
 ```powershell
-git clone <저장소 주소> C:\dev\poe2-kakao-coach
+git clone https://github.com/moongioh/poe2-kakao-coach.git C:\dev\poe2-kakao-coach
 cd C:\dev\poe2-kakao-coach
 ```
 
