@@ -16,7 +16,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
-from poe2brain import ATTRIBUTION, LICENSE_SPDX, LICENSE_SUMMARY, __version__
+from poe2brain import ATTRIBUTION, FORK_NAME, LICENSE_SPDX, LICENSE_SUMMARY, __version__
 from poe2brain._subprocess import windows_no_window_kwargs
 from poe2brain.config import (
     BUNDLED_DATA_DIR,
@@ -246,7 +246,7 @@ def get_mcp_server(profile: str | None = None) -> Any:
         if prof == "core" else ""
     )
     server = FastMCP(
-        "poe2brain",
+        FORK_NAME,
         tools=[registered_tool(name) for name in names],
         instructions=(
             f"{ATTRIBUTION}. License: {LICENSE_SUMMARY}. {routing}"
@@ -255,7 +255,7 @@ def get_mcp_server(profile: str | None = None) -> Any:
             f"League defaults to {DEFAULT_LEAGUE}. Unless specified, slots default to main "
             "and boolean flags to false. Use corrupted=any for both states on capped gear. "
             "Honor any `_runtime_notices` on tool results (e.g. unset game_realm -> ask "
-            "国服/国际服 and call poe2_init; patch_outdated -> warn before quoting stats). "
+            "国服/国际服/카카오 and call poe2_init; patch_outdated -> warn before quoting stats). "
             "For Chinese replies use `names_zh` and verify game terms via "
             "poe2_search_knowledge (`metadata.locales`). "
             "For ru, ko and ja use `names_i18n` for entity names. Prose stays English. "
@@ -721,8 +721,8 @@ def collect_runtime_notices() -> list[dict[str, Any]]:
                 "code": "game_realm_unset",
                 "message": (
                     "Game realm is unset. Ask whether the player plays 国服 (cn) or "
-                    "国际服 (international), then call poe2_init "
-                    "(or `poe2 init <cn|international>`)."
+                    "国际服 (international) or 카카오게임즈 (kakao), then call poe2_init "
+                    "(or `poe2 init <cn|international|kakao>`)."
                 ),
                 "action": "poe2_init",
             }

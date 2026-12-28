@@ -99,7 +99,7 @@ def _fast_game_realm() -> str | None:
     try:
         with open(path, encoding="utf-8") as fh:
             val = fh.read().strip()
-        return val if val in ("international", "cn") else None
+        return val if val in ("international", "kakao", "cn") else None
     except OSError:
         return None
 
@@ -116,9 +116,10 @@ def _fast_preferred_lang() -> str:
             return _LANGUAGE_ALIASES[raw]
     except OSError:
         pass
-    if _fast_game_realm() == "cn":
+    realm = _fast_game_realm()
+    if realm == "cn":
         return "zh-CN"
-    return "en"
+    return "ko" if realm == "kakao" else "en"
 
 
 def _fast_pob2_root_dir() -> str:
@@ -497,8 +498,8 @@ def _fast_attach_runtime_notices(payload: dict[str, Any]) -> dict[str, Any] | No
                 "code": "game_realm_unset",
                 "message": (
                     "Game realm is unset. Ask whether the player plays 国服 (cn) or "
-                    "国际服 (international), then call poe2_init "
-                    "(or `poe2 init <cn|international>`)."
+                    "国际服 (international) or 카카오게임즈 (kakao), then call poe2_init "
+                    "(or `poe2 init <cn|international|kakao>`)."
                 ),
                 "action": "poe2_init",
             }

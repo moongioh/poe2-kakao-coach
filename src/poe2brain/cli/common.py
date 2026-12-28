@@ -136,8 +136,8 @@ def _attach_cli_runtime_notices(payload: dict[str, Any]) -> dict[str, Any]:
                 "code": "game_realm_unset",
                 "message": (
                     "Game realm is unset. Ask whether the player plays 国服 (cn) or "
-                    "国际服 (international), then call poe2_init "
-                    "(or `poe2 init <cn|international>`)."
+                    "国际服 (international) or 카카오게임즈 (kakao), then call poe2_init "
+                    "(or `poe2 init <cn|international|kakao>`)."
                 ),
                 "action": "poe2_init",
             }
@@ -334,7 +334,14 @@ def _read_item_input(
     text: str | None = None,
     positional: str | None = None,
     allow_empty: bool = False,
+    clipboard: bool = False,
 ) -> str | None:
+    if clipboard:
+        if file_path is not None or text or positional:
+            raise ValueError("Use --clipboard without --file, --text or item text.")
+        from poe2brain.cli._system_clipboard import read_system_clipboard
+
+        return read_system_clipboard()
     if file_path is not None:
         if not file_path.is_file():
             raise FileNotFoundError(f"Item file not found: {file_path}")
@@ -356,7 +363,8 @@ def _read_item_input(
 
 def _prompt_realm() -> GameRealm:
     return typer.prompt(
-        "选择游戏服务器 / Choose your game realm [cn = 国服, international = 国际服]",
+        "选择游戏服务器 / 게임 서버 선택 / Choose your game realm "
+        "[international = 国际服, kakao = 한국 카카오게임즈, cn = 国服]",
         type=GameRealm,
         err=True,
     )

@@ -1,8 +1,14 @@
+# poe2-kakao-coach
+
+**Independent Korean / Kakao Games community fork.** 한국어 안내는 [**README_KO.md**](README_KO.md)를 보십시오.
+
+Based on poe2brain by lifan-builds (https://github.com/lifan-builds/poe2brain)
+
+This fork adds the Kakao Games realm, Korean `Ctrl+C` / `Ctrl+Alt+C` item text and `--clipboard`. It is not affiliated with or endorsed by lifan-builds, Kakao Games or Grinding Gear Games. The upstream README follows. Its links, badges, benchmark results and `poe2brain` package install commands refer to the original project, not to this fork.
+
+---
+
 <div align="center">
-
-<img src="docs/assets/hero-banner.svg" alt="poe2brain — Agent-Native Path of Exile 2 Intelligence Engine" width="100%" />
-
-<br/>
 
 [![CI (Windows + macOS)](https://img.shields.io/github/actions/workflow/status/lifan-builds/poe2brain/ci.yml?branch=main&style=flat-square&label=CI%20Windows%20%2B%20macOS)](https://github.com/lifan-builds/poe2brain/actions/workflows/ci.yml)
 [![Benchmark](https://img.shields.io/badge/PoE2Bench-27.3%25%20%E2%86%92%20100%25-22c55e?style=flat-square)](#benchmark-how-accurate-is-poe2brain)

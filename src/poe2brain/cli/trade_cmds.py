@@ -846,12 +846,17 @@ def trade_parse_cmd(
     text: Annotated[
         str | None, typer.Option("--text", "-t", help="Raw PoE2 Ctrl+C / Ctrl+Alt+C item text.")
     ] = None,
+    clipboard: Annotated[
+        bool, typer.Option("--clipboard", help="Read the item copied in game from the clipboard.")
+    ] = False,
     json_output: JsonOpt = False,
 ) -> None:
     """Parse PoE2 Ctrl+C / Ctrl+Alt+C clipboard text into ParsedItem and PoB2 text."""
 
     def _compute() -> dict[str, Any]:
-        raw_txt = _read_item_input(file_path=file_path, text=text, positional=positional)
+        raw_txt = _read_item_input(
+            file_path=file_path, text=text, positional=positional, clipboard=clipboard
+        )
         assert raw_txt is not None
         parsed = parse_clipboard_item(raw_txt)
         out = parsed.model_dump(mode="json")
@@ -916,6 +921,9 @@ def trade_check_cmd(
     text: Annotated[
         str | None, typer.Option("--text", "-t", help="Raw PoE2 Ctrl+C / Ctrl+Alt+C item text.")
     ] = None,
+    clipboard: Annotated[
+        bool, typer.Option("--clipboard", help="Read the item copied in game from the clipboard.")
+    ] = False,
     securable_only: Annotated[
         bool,
         typer.Option(
@@ -935,7 +943,9 @@ def trade_check_cmd(
     """Price an item and optionally compare it to a loaded build."""
 
     def _compute() -> dict[str, Any]:
-        raw_txt = _read_item_input(file_path=file_path, text=text, positional=positional)
+        raw_txt = _read_item_input(
+            file_path=file_path, text=text, positional=positional, clipboard=clipboard
+        )
         assert raw_txt is not None
         from poe2brain.mcp.trade_tools import execute_price_check
 

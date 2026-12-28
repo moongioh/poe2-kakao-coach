@@ -24,9 +24,11 @@ from poe2brain.config import (
     CN_MARKET_URL,
     CURRENT_LEAGUE,
     DEFAULT_LEAGUE,
-    GGG_TRADE2_WEB_BASE_URL,
+    GGG_TRADE2_EXCHANGE_WEB_BASE_URL,
     GameRealm,
     get_game_realm,
+    get_trade2_exchange_web_base_url,
+    get_trade2_web_base_url,
     trade_league,
 )
 from poe2brain.http import TRADE_SEARCH_INTERVAL, TradeRateLimited
@@ -59,8 +61,6 @@ from poe2brain.trade.trade2_client import (
     summarize_price_check,
     with_trade_status,
 )
-
-GGG_TRADE2_EXCHANGE_WEB_BASE_URL: str = "https://www.pathofexile.com/trade2/exchange/poe2"
 
 VALID_RARITY_OPTIONS: frozenset[str] = frozenset(
     {"normal", "magic", "rare", "unique", "uniquefoil", "nonunique"}
@@ -973,7 +973,7 @@ def build_prefilled_trade_url(
 def _search_url(
     league: str, payload: Mapping[str, Any], cn: bool, web_base_url: str | None = None
 ) -> str:
-    base = web_base_url or (f"{CN_MARKET_URL}/search/poe2" if cn else GGG_TRADE2_WEB_BASE_URL)
+    base = web_base_url or get_trade2_web_base_url()
     payload = dict(payload, query=with_trade_status(payload["query"]))
     compact = json.dumps(payload, separators=(",", ":"), ensure_ascii=not cn)
     return f"{base.rstrip('/')}/{quote(league, safe='')}?q={quote(compact, safe='')}"
@@ -987,10 +987,7 @@ def build_exchange_trade_url(
     web_base_url: str | None = None,
 ) -> str:
     """Build a PoE2 Trade2 bulk exchange URL (short `query_id` or stateless `?q=`)."""
-    cn = get_game_realm() == GameRealm.CN
-    web_base_url = web_base_url or (
-        f"{CN_MARKET_URL}/exchange/poe2" if cn else GGG_TRADE2_EXCHANGE_WEB_BASE_URL
-    )
+    web_base_url = web_base_url or get_trade2_exchange_web_base_url()
     enc_league = quote(trade_league(league), safe="")
     base = f"{web_base_url.rstrip('/')}/{enc_league}"
     if query_id:
@@ -1555,7 +1552,7 @@ def is_valid_trade2_url(url: str) -> bool:
         return False
     if ".." in path.split("/"):
         return False
-    if host == "www.pathofexile.com":
+    if host in ("www.pathofexile.com", "poe.kakaogames.com"):
         return path.startswith(("/trade2/search/poe2", "/trade2/exchange/poe2"))
     if host == "poe.game.qq.com":
         return path == "/trade2" or path.startswith("/trade2/")

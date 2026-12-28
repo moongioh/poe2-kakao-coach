@@ -9,6 +9,12 @@ from itertools import combinations, product
 from typing import Any
 
 from poe2brain.i18n.catalog import get_locale_catalog, lookup_entity_name
+from poe2brain.i18n.ko_clipboard import (
+    canonical_ko_item_names,
+    canonical_ko_modifier,
+    contains_hangul,
+    normalize_ko_item_clipboard,
+)
 from poe2brain.i18n.slang import ZH_ITEM_CLASS_MAP, ZH_RARITY_MAP, ZH_TO_EN_ALIASES
 
 _CJK_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
@@ -251,6 +257,8 @@ def _translate_special_cn_line(text: str) -> str | None:
 
 def canonical_item_modifier(line: str) -> str:
     """Translate whole, unambiguous trade stat templates across 0..N numeric placeholders."""
+    if contains_hangul(line):
+        return canonical_ko_modifier(line)
     if not contains_cjk(line):
         return line
     tags = _TAGS_RE.match(line)[0]  # type: ignore[index]
@@ -376,6 +384,8 @@ def normalize_multiline_modifiers(text: str) -> str:
 
 def canonical_item_names(first: str, base: str | None, rarity: str) -> tuple[str, str | None]:
     """Resolve the item nameplate without translating rare names or modifier text."""
+    if contains_hangul(first) or (base and contains_hangul(base)):
+        return canonical_ko_item_names(first, base, rarity)
     from poe2brain.knowledge.db import GamedataDB
 
     catalog = get_locale_catalog()
@@ -468,6 +478,8 @@ def _zh_requirements(text: str) -> str:
 
 def normalize_zh_item_clipboard(raw_text: str) -> str:
     """Normalize Traditional/Simplified Chinese PoE2 Ctrl+C item headers to English."""
+    if raw_text and contains_hangul(raw_text):
+        return normalize_ko_item_clipboard(raw_text)
     if not raw_text or not contains_cjk(raw_text):
         return raw_text
 

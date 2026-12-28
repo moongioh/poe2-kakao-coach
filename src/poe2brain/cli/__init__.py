@@ -17,9 +17,9 @@ def _try_stdlib_fast_path(argv: list[str]) -> int | None:
     if not argv:
         return None
     if argv in (["--version"], ["-V"]):
-        from poe2brain import ATTRIBUTION, LICENSE_SUMMARY, __version__
+        from poe2brain import ATTRIBUTION, FORK_VERSION_LABEL, LICENSE_SUMMARY
 
-        sys.stdout.write(f"poe2brain {__version__}\n{ATTRIBUTION}\nLicense: {LICENSE_SUMMARY}\n")
+        sys.stdout.write(f"{FORK_VERSION_LABEL}\n{ATTRIBUTION}\nLicense: {LICENSE_SUMMARY}\n")
         sys.stdout.flush()
         return 0
 
@@ -195,9 +195,9 @@ def _version_flag_callback(value: bool) -> None:
     if value:
         import typer
 
-        from poe2brain import ATTRIBUTION, LICENSE_SUMMARY, __version__
+        from poe2brain import ATTRIBUTION, FORK_VERSION_LABEL, LICENSE_SUMMARY
 
-        typer.echo(f"poe2brain {__version__}")
+        typer.echo(FORK_VERSION_LABEL)
         typer.echo(ATTRIBUTION)
         typer.echo(f"License: {LICENSE_SUMMARY}")
         raise typer.Exit()

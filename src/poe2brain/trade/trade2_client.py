@@ -18,7 +18,7 @@ from pydantic import Field
 from poe2brain.config import (
     DEFAULT_LEAGUE,
     GGG_TRADE2_BASE_URL,
-    GGG_TRADE2_WEB_BASE_URL,
+    get_trade2_web_base_url,
     normalize_league_name,
 )
 from poe2brain.http import (
@@ -92,8 +92,9 @@ def build_trade_url(
     league: str,
     query_id: str,
     *,
-    web_base_url: str = GGG_TRADE2_WEB_BASE_URL,
+    web_base_url: str | None = None,
 ) -> str:
+    web_base_url = web_base_url or get_trade2_web_base_url()
     enc_league = quote(league, safe="")
     return f"{web_base_url.rstrip('/')}/{enc_league}/{query_id}"
 
@@ -664,7 +665,7 @@ class Trade2Client:
         cache_dir: Path | None = None,
         static_ttl_seconds: float = DEFAULT_TRADE2_STATIC_TTL_SECONDS,
         base_url: str = GGG_TRADE2_BASE_URL,
-        web_base_url: str = GGG_TRADE2_WEB_BASE_URL,
+        web_base_url: str | None = None,
         now_fn: Callable[[], float] = time.time,
     ) -> None:
         self._owns_client = http_client is None
@@ -674,7 +675,7 @@ class Trade2Client:
         self.cache_dir = cache_dir
         self.static_ttl_seconds = static_ttl_seconds
         self.base_url = base_url.rstrip("/")
-        self.web_base_url = web_base_url.rstrip("/")
+        self.web_base_url = web_base_url.rstrip("/") if web_base_url else None
         self._now_fn = now_fn
 
     def close(self) -> None:

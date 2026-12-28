@@ -12,6 +12,7 @@ from typing import Any
 
 from poe2brain.i18n.catalog import decode_icon_asset_path as _decode_icon_asset_path
 from poe2brain.i18n.catalog import get_locale_catalog
+from poe2brain.i18n.ko_clipboard import contains_hangul
 from poe2brain.i18n.modifiers import (
     canonical_item_modifier,
     contains_cjk,
@@ -327,7 +328,7 @@ def normalize_item_text_for_pob2(item_text: str) -> str:
 
     English item text (containing no CJK characters) is returned unchanged.
     """
-    if not item_text or not contains_cjk(item_text):
+    if not item_text or not (contains_cjk(item_text) or contains_hangul(item_text)):
         return item_text
 
     from poe2brain.trade.item_parser import parse_clipboard_item, parsed_item_to_pob2_text

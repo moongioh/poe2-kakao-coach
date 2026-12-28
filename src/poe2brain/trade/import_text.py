@@ -8,6 +8,7 @@ import math
 import re
 from typing import Any
 
+from poe2brain.i18n.ko_clipboard import contains_hangul
 from poe2brain.i18n.modifiers import contains_cjk, normalize_zh_item_clipboard
 from poe2brain.knowledge.db import GamedataDB
 from poe2brain.trade.item_parser import (
@@ -18,9 +19,9 @@ from poe2brain.trade.item_parser import (
 from poe2brain.trade.link_builder import _COMMON_EXCHANGE_SLUGS
 
 _PRICE_LABEL = re.compile(
-    r"^(?:(?:Note|备注|備註)\s*[:：]\s*)?"
+    r"^(?:(?:Note|备注|備註|메모)\s*[:：]\s*)?"
     r"(?:~(?:price|b/o)\b|(?:asking |exact )?price\b|(?:instant )?buyout(?: price)?\b|"
-    r"售价|价格|标价|一口价|直购价格?|定价|要价)\s*[:：]?\s*",
+    r"售价|价格|标价|一口价|直购价格?|定价|要价|판매가|가격|즉시 구매가)\s*[:：]?\s*",
     re.I,
 )
 _AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*[×x]?\s*([^\d\s].*)", re.I)
@@ -80,7 +81,9 @@ def parse_trade_text(text: str) -> list[dict[str, Any]]:
             head = normalize_zh_item_clipboard("\n".join(lines[:2])).splitlines()
             start = int(head[0].startswith("Item Class:"))
             if len(head) <= start or not head[start].startswith("Rarity:"):
-                raise ValueError("Include the Rarity or 稀有度 header from Copy Item")
+                raise ValueError(
+                    "Include the Rarity, 稀有度 or 아이템 희귀도 header from Copy Item"
+                )
             rarity = head[start].split(":", 1)[1].strip().lower()
             if rarity not in ("normal", "magic", "rare", "unique"):
                 raise ValueError("Expected equippable gear")
@@ -100,7 +103,9 @@ def parse_trade_text(text: str) -> list[dict[str, Any]]:
             if not item.identified or (rarity != "normal" and not item.mods):
                 raise ValueError("No identified affixes to evaluate")
             unresolved = [
-                s for s in row["mod_lines"] if contains_cjk(s) or s in item.unrecognized_mods
+                s
+                for s in row["mod_lines"]
+                if contains_cjk(s) or contains_hangul(s) or s in item.unrecognized_mods
             ]
             if unresolved:
                 raise ValueError("Unrecognized modifiers: " + ", ".join(unresolved))

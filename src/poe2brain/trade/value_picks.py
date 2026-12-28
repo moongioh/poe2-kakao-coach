@@ -22,7 +22,6 @@ from pydantic import Field
 
 from poe2brain.config import (
     DEFAULT_LEAGUE,
-    GGG_TRADE2_WEB_BASE_URL,
     GameRealm,
     get_cache_dir,
     get_game_realm,
@@ -2415,7 +2414,7 @@ def _build_narrowed_buy_url(
     trade_category: str | None,
     pinpoint_filters: Sequence[dict[str, Any]],
     status: str = "securable",
-    web_base_url: str = GGG_TRADE2_WEB_BASE_URL,
+    web_base_url: str | None = None,
     bundle: EE2Bundle | None = None,
 ) -> str:
     """Construct an account-pinned `?q=` Trade2 narrowed seller search URL.

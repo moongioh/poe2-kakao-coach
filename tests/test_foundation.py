@@ -76,7 +76,7 @@ def test_config_defaults_and_env_override(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert BUNDLED_DATA_DIR == REPO_ROOT / "data"
     assert DEFAULT_LEAGUE == "Conquerors of Wraeclast"
     assert POE2_PATCH and POE2_PATCH != "unknown"
-    assert USER_AGENT.startswith(f"poe2brain/{__version__}")
+    assert USER_AGENT.startswith(f"poe2-kakao-coach/{__version__}")
 
     py_ver = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
         "version"
@@ -716,7 +716,7 @@ async def test_cli_and_mcp_status() -> None:
     assert parsed["default_league"] == DEFAULT_LEAGUE
     assert "update" in parsed
 
-    assert mcp.name == "poe2brain"
+    assert mcp.name == "poe2-kakao-coach"
     tools = await mcp.list_tools()
     assert any(t.name == "poe2_status" for t in tools)
     status_dict = poe2_status()

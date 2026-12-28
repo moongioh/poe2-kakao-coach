@@ -12,7 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Literal, get_args
 
-from poe2brain import __version__
+from poe2brain import FORK_NAME, FORK_TAG, __version__
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 _PACKAGE_DATA_DIR: Path = Path(__file__).resolve().parent / "_data"
@@ -92,12 +92,13 @@ def get_gamedata_patch(db_path: Path | None = None) -> str:
 DEFAULT_PATCH: str = "1.0.0"
 CURRENT_LEAGUE = "Conquerors of Wraeclast"
 CN_LEAGUE = "瓦尔克拉斯征服者"
+KO_LEAGUE = "레이클라스트의 정복자"
 DEFAULT_LEAGUE: str = os.environ.get("POE2BRAIN_LEAGUE", CURRENT_LEAGUE)
 POE2_PATCH: str = get_gamedata_patch()
 
 
 def normalize_league_name(league: str | None, *, base: str = DEFAULT_LEAGUE) -> str:
-    """Normalize English/Chinese SC, HC, SSF, and HCSSF league shorthands."""
+    """Normalize English/Chinese/Korean SC, HC, SSF, and HCSSF league shorthands."""
     raw = (league or DEFAULT_LEAGUE).strip()
     if not raw:
         return DEFAULT_LEAGUE
@@ -111,6 +112,8 @@ def normalize_league_name(league: str | None, *, base: str = DEFAULT_LEAGUE) -> 
         "当前赛季",
         CN_LEAGUE,
         "征服者",
+        KO_LEAGUE,
+        "정복자",
     ):
         return base
     if low in (
@@ -124,9 +127,23 @@ def normalize_league_name(league: str | None, *, base: str = DEFAULT_LEAGUE) -> 
         f"{CN_LEAGUE}（专家）",
         "专家 瓦尔克拉斯征服者",
         "专家 征服者",
+        "하코",
+        f"하드코어 {KO_LEAGUE}",
+        f"하코 {KO_LEAGUE}",
     ):
         return f"HC {base}"
-    if low in ("ssf", f"ssf {base.lower()}", "独狼", "独狼服", "自力", "自力模式"):
+    if low in (
+        "ssf",
+        f"ssf {base.lower()}",
+        "独狼",
+        "独狼服",
+        "自力",
+        "自力模式",
+        "솔로 자급자족",
+        "자급자족",
+        "소자",
+        f"솔로 자급자족 {KO_LEAGUE}",
+    ):
         return f"SSF {base}"
     if low in (
         "hcssf",
@@ -135,11 +152,24 @@ def normalize_league_name(league: str | None, *, base: str = DEFAULT_LEAGUE) -> 
         f"hcssf {base.lower()}",
         "专家独狼",
         "专家自力",
+        "하드코어 솔로 자급자족",
+        "하드코어 자급자족",
+        "하코 솔로 자급자족",
+        "하코 자급자족",
+        "하코 소자",
     ):
         return f"HC SSF {base}"
-    if low in ("standard", "永久", "永久服", "標準模式"):
+    if low in ("standard", "永久", "永久服", "標準模式", "스탠다드"):
         return "Standard"
-    if low in ("hardcore", "hardcore standard", "hc standard", "永久专家", "永久（专家）"):
+    if low in (
+        "hardcore",
+        "hardcore standard",
+        "hc standard",
+        "永久专家",
+        "永久（专家）",
+        "하드코어",
+        "하드코어 스탠다드",
+    ):
         return "Hardcore"
     return raw
 
@@ -149,7 +179,10 @@ REPO_URL: str = "https://github.com/lifan-builds/poe2brain"
 CN_REPO_URL: str = "https://gitcode.com/lifan-builds/poe2brain"
 GLOBAL_VERSION_MANIFEST_URL: str = "https://poe2brain.clifan.com/api/version"
 CN_VERSION_MANIFEST_URL: str = "https://cn.poe2brain.clifan.com/api/version"
-USER_AGENT: str = f"poe2brain/{__version__} (+{REPO_URL}; contact: {CONTACT_EMAIL})"
+# The upstream contact address is left out: this fork's traffic is not theirs to answer for.
+USER_AGENT: str = (
+    f"{FORK_NAME}/{__version__}-{FORK_TAG} (Based on poe2brain by lifan-builds; {REPO_URL})"
+)
 
 GGG_OAUTH_CLIENT_ID_ENV: str = "POE2BRAIN_OAUTH_CLIENT_ID"
 DEFAULT_GGG_OAUTH_CLIENT_ID: str = "poe2brain"
@@ -159,6 +192,7 @@ GGG_API_BASE_URL: str = "https://api.pathofexile.com"
 
 GGG_TRADE2_BASE_URL: str = "https://www.pathofexile.com/api/trade2"
 GGG_TRADE2_WEB_BASE_URL: str = "https://www.pathofexile.com/trade2/search/poe2"
+GGG_TRADE2_EXCHANGE_WEB_BASE_URL: str = "https://www.pathofexile.com/trade2/exchange/poe2"
 POE2SCOUT_API_BASE_URL: str = "https://api.poe2scout.com"
 POENINJA_POE2_BASE_URL: str = "https://poe.ninja/poe2/api"
 DEFAULT_BUILD_INDEX_MANIFEST_URL: str = (
@@ -229,11 +263,16 @@ def get_cache_dir() -> Path:
 
 class GameRealm(StrEnum):
     INTERNATIONAL = "international"
+    KAKAO = "kakao"
     CN = "cn"
 
 
 realm_override: ContextVar[GameRealm | None] = ContextVar("realm_override", default=None)
 CN_MARKET_URL = "https://poe.game.qq.com/trade2"
+# Kakao Games runs its own trade site on the global servers, leagues and trade API.
+KAKAO_MARKET_URL = "https://poe.kakaogames.com/trade2"
+KAKAO_TRADE2_WEB_BASE_URL = f"{KAKAO_MARKET_URL}/search/poe2"
+KAKAO_TRADE2_EXCHANGE_WEB_BASE_URL = f"{KAKAO_MARKET_URL}/exchange/poe2"
 CN_CONVERTER_URL = "https://poe2db.tw/cn/account"
 CN_IMPORT_HELP = (
     "在 WeGame《流放之路：降临》数据 → 角色 → 一键分享，复制分享链接直接传给 "
@@ -256,6 +295,28 @@ def get_game_realm() -> GameRealm | None:
         return GameRealm((get_cache_dir() / "realm").read_text(encoding="utf-8").strip())
     except FileNotFoundError:
         return None
+
+
+def get_trade2_web_base_url() -> str:
+    """Return the browser search URL of the player's own trade site."""
+    match get_game_realm():
+        case GameRealm.KAKAO:
+            return KAKAO_TRADE2_WEB_BASE_URL
+        case GameRealm.CN:
+            return f"{CN_MARKET_URL}/search/poe2"
+        case _:
+            return GGG_TRADE2_WEB_BASE_URL
+
+
+def get_trade2_exchange_web_base_url() -> str:
+    """Return the browser bulk exchange URL of the player's own trade site."""
+    match get_game_realm():
+        case GameRealm.KAKAO:
+            return KAKAO_TRADE2_EXCHANGE_WEB_BASE_URL
+        case GameRealm.CN:
+            return f"{CN_MARKET_URL}/exchange/poe2"
+        case _:
+            return GGG_TRADE2_EXCHANGE_WEB_BASE_URL
 
 
 def trade_league(league: str) -> str:
@@ -327,9 +388,13 @@ def get_preferred_language() -> LanguageCode:
             return normalize_language_code(raw)
     except (FileNotFoundError, ValueError):
         pass
-    if get_game_realm() == GameRealm.CN:
-        return "zh-CN"
-    return "en"
+    match get_game_realm():
+        case GameRealm.CN:
+            return "zh-CN"
+        case GameRealm.KAKAO:
+            return "ko"
+        case _:
+            return "en"
 
 
 def set_preferred_language(lang: str) -> LanguageCode:

@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from poe2brain.config import POE2_PATCH
+from poe2brain.i18n.ko_clipboard import contains_hangul
 from poe2brain.i18n.modifiers import contains_cjk, normalize_zh_item_clipboard
 from poe2brain.knowledge.tablet.catalog import (
     _ROLL_RANGE_CAPTURE_RE,
@@ -545,7 +546,9 @@ def inspect_tablet(
     effective_item_text = item_text or ""
     if item_text and item_text.strip():
         effective_item_text = (
-            normalize_zh_item_clipboard(item_text) if contains_cjk(item_text) else item_text
+            normalize_zh_item_clipboard(item_text)
+            if contains_cjk(item_text) or contains_hangul(item_text)
+            else item_text
         )
         parsed = parse_clipboard_item(effective_item_text)
         header_lines: list[str] = []
@@ -557,7 +560,10 @@ def inspect_tablet(
                     s
                     and not s.lower().startswith(("item class:", "rarity:"))
                     and compact_key
-                    not in ("物品类别", "物品類別", "物品种类", "物品種類", "稀有度")
+                    not in (
+                        "物品类别", "物品類別", "物品种类", "物品種類", "稀有度",
+                        "아이템종류", "아이템희귀도",
+                    )
                     and s not in header_lines
                 ):
                     header_lines.append(s)

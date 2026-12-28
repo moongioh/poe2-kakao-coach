@@ -146,7 +146,7 @@ def _get_regexes() -> dict[str, Any]:
         ),
         "stale_01_prefix": re.compile(r"^(Expert|Advanced)\s+(.+)$", re.I),
         "cjk_char": re.compile(r"[\u3400-\u9fff]"),
-        "cjk_any": re.compile(r"[\u3400-\u9fff\uf900-\ufaff]"),
+        "cjk_any": re.compile(r"[\u3400-\u9fff\uf900-\ufaff\uac00-\ud7a3]"),
         "ggg_set": re.compile(r"<<set:.+?>>"),
         "ggg_cond": re.compile(r"<(if:.+?|elif:.+?|else)>\{(.+?)\}"),
         "non_digit": re.compile(r"[^\d]"),
@@ -2390,7 +2390,14 @@ def _read_item_input_fast(
     file_path: str | None,
     text: str | None,
     positional: str | None,
+    clipboard: bool = False,
 ) -> str:
+    if clipboard:
+        if file_path is not None or text or positional:
+            raise ValueError("Use --clipboard without --file, --text or item text.")
+        from poe2brain.cli._system_clipboard import read_system_clipboard
+
+        return read_system_clipboard()
     if file_path is not None:
         if not os.path.isfile(file_path):
             raise FileNotFoundError(f"Item file not found: {file_path}")
@@ -2442,6 +2449,7 @@ def try_fast_trade(argv: list[str]) -> int | None:
     text_arg: str | None = None
     positional: str | None = None
     json_output = False
+    clipboard = False
 
     i = 0
     n = len(rest)
@@ -2449,6 +2457,10 @@ def try_fast_trade(argv: list[str]) -> int | None:
         tok = rest[i]
         if tok == "--json":
             json_output = True
+            i += 1
+            continue
+        if tok == "--clipboard":
+            clipboard = True
             i += 1
             continue
         if tok in ("--file", "-f"):
@@ -2496,6 +2508,7 @@ def try_fast_trade(argv: list[str]) -> int | None:
             file_path=file_path,
             text=text_arg,
             positional=positional,
+            clipboard=clipboard,
         )
     except FileNotFoundError as exc:
         return _emit_fast_error_raw(

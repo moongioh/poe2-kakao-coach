@@ -357,7 +357,7 @@ FLASK_CHARM_SKIP_PATTERNS = (
 
 STALE_01_BASE_PREFIX_RE = re.compile(r"^(Expert|Advanced)\s+(.+)$", re.I)
 _CJK_CHAR_RE = re.compile(r"[\u3400-\u9fff]")
-_CJK_ANY_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+_CJK_ANY_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\uac00-\ud7a3]")
 
 
 _UNRECOGNIZED_CHECK_DOMAINS = frozenset(
@@ -1515,11 +1515,13 @@ def parsed_item_to_pob2_text(item: ParsedItem) -> str:
 
 
 _ITEM_CLASS_HEADER_RE = re.compile(
-    r"^(?:Item Class|物\s*品\s*(?:類\s*別|类\s*别|種\s*類|种\s*类))\s*[:：]\s*\S", re.I
+    r"^(?:Item Class|아이템\s*종류|物\s*品\s*(?:類\s*別|类\s*别|種\s*類|种\s*类))\s*[:：]\s*\S",
+    re.I,
 )
 _RARITY_HEADER_RE = re.compile(
     r"^(?:Rarity\s*:\s*(?:Normal|Magic|Rare|Unique|Currency|Gem|Divination Card)\b"
-    r"|稀\s*有\s*度\s*[:：]\s*\S)",
+    r"|稀\s*有\s*度\s*[:：]\s*\S"
+    r"|아이템\s*희귀도\s*[:：]\s*(?:일반|마법|희귀|고유|화폐|젬|점술 카드)\s*$)",
     re.I,
 )
 _DUMP_DIVIDER_ONLY_RE = re.compile(r"^[=#*~_]{3,}$")

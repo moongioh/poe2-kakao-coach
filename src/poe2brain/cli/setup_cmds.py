@@ -8,6 +8,7 @@ from typing import Annotated, Any
 
 import typer
 
+from poe2brain import FORK_NAME
 from poe2brain.cli.common import (
     JsonOpt,
     _emit_json,
@@ -61,7 +62,10 @@ def plan_cmd(question: str, json_output: JsonOpt = False) -> None:
 
 def init_cmd(
     realm: Annotated[
-        GameRealm | None, typer.Argument(help="Game realm: cn (国服) or international (国际服).")
+        GameRealm | None,
+        typer.Argument(
+            help="Game realm: international (国际服), kakao (한국 카카오게임즈) or cn (国服)."
+        ),
     ] = None,
     lang: Annotated[
         str | None,
@@ -72,7 +76,9 @@ def init_cmd(
     """Choose or switch the game realm shared by the CLI and MCP."""
     if realm is None:
         if not sys.stdin.isatty() or json_output:
-            raise typer.BadParameter("Specify cn (国服) or international (国际服).")
+            raise typer.BadParameter(
+                "Specify international (国际服), kakao (한국 카카오게임즈) or cn (国服)."
+            )
         cli_pkg = sys.modules.get("poe2brain.cli")
         prompt_fn = (
             getattr(cli_pkg, "_prompt_realm", _prompt_realm)
@@ -87,11 +93,13 @@ def init_cmd(
     if json_output:
         _emit_json(result)
     else:
-        typer.echo(f"Game realm / 游戏服务器: {realm.value} (lang: {result['language']})")
+        typer.echo(
+            f"Game realm / 游戏服务器 / 게임 서버: {realm.value} (lang: {result['language']})"
+        )
 
 
 def version_cmd(json_output: JsonOpt = False) -> None:
-    """Show poe2brain version, target PoE2 patch, default league, and runtime readiness."""
+    """Show the fork version, target PoE2 patch, default league, and runtime readiness."""
 
     def _render(status: Any) -> None:
         from poe2brain.setup.updater import mark_update_notified
@@ -110,7 +118,7 @@ def version_cmd(json_output: JsonOpt = False) -> None:
             pob_label = f"ready{commit_tag}"
         db_label = "ready" if status.gamedata_db_ready else "missing (run poe2 sync gamedata)"
         console.print(
-            f"[bold cyan]poe2brain[/bold cyan] v{status.version} "
+            f"[bold cyan]{FORK_NAME}[/bold cyan] (fork of poe2brain {status.version}) "
             f"(PoE2 [bold]{status.patch}[/bold])"
         )
         console.print(f"  Game realm   : {status.game_realm or 'unset (poe2 init)'}")
