@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 lifan-builds. poe2brain; Section 7 attribution terms in ATTRIBUTION.md.
+# Modified by poe2-kakao-coach (independent Korean / Kakao Games fork).
 from __future__ import annotations
 
 import os
 import re
 import sqlite3
+import sys
 import tempfile
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -442,6 +444,22 @@ def get_pob2_dir() -> Path:
     if override:
         return Path(override).expanduser().resolve()
     return get_cache_dir() / "pob2"
+
+
+def get_windows_documents_dir() -> Path | None:
+    """Return the Documents folder registered with Windows, which OneDrive or the user may move."""
+    if sys.platform != "win32":
+        return None
+    import winreg
+
+    shell_folders = r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders"
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, shell_folders) as key:
+            raw, _ = winreg.QueryValueEx(key, "Personal")
+    except OSError:
+        return None
+    path = Path(os.path.expandvars(str(raw).strip()))
+    return path if path.is_absolute() else None
 
 
 def get_saved_pob2_app_dir() -> Path | None:

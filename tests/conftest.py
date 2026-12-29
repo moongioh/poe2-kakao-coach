@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 lifan-builds. poe2brain; Section 7 attribution terms in ATTRIBUTION.md.
+# Modified by poe2-kakao-coach (independent Korean / Kakao Games fork).
 from __future__ import annotations
 
 import base64
@@ -59,7 +60,14 @@ if os.environ.get("PYTEST_XDIST_WORKER") and not os.environ.get("POE2BRAIN_CACHE
 
 _REAL_DETECT_POE2_FILTER_DIR = filter_preview_mod.detect_poe2_filter_dir
 _REAL_RESOLVE_FILTER_INSTALL_DIR = filter_preview_mod.resolve_filter_install_dir
-_REAL_POE2_FILTER_DIR = _REAL_DETECT_POE2_FILTER_DIR().expanduser().resolve()
+# Windows may register a Documents folder outside the home folder, so guard both locations.
+_REAL_POE2_FILTER_DIRS = {
+    path.expanduser().resolve()
+    for path in (
+        _REAL_DETECT_POE2_FILTER_DIR(),
+        _REAL_DETECT_POE2_FILTER_DIR(home_dir=Path.home()),
+    )
+}
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -107,7 +115,7 @@ def _guard_real_poe2_filter_dir(
             raise ValueError(CN_FILTER_DIR_HELP)
         effective_target = guarded_dir if target_dir is None else target_dir
         dest_dir = _REAL_RESOLVE_FILTER_INSTALL_DIR(effective_target)
-        if dest_dir == _REAL_POE2_FILTER_DIR or _REAL_POE2_FILTER_DIR in dest_dir.parents:
+        if not _REAL_POE2_FILTER_DIRS.isdisjoint((dest_dir, *dest_dir.parents)):
             raise RuntimeError(
                 f"Blocked test write to real PoE2 filter directory ({dest_dir}); "
                 "use a temporary directory in tests."

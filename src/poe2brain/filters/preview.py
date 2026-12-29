@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 lifan-builds. poe2brain; Section 7 attribution terms in ATTRIBUTION.md.
+# Modified by poe2-kakao-coach (independent Korean / Kakao Games fork).
 from __future__ import annotations
 
 import base64
@@ -7,7 +8,13 @@ import html
 import sys
 from pathlib import Path, PureWindowsPath
 
-from poe2brain.config import CN_FILTER_DIR_HELP, DEFAULT_LEAGUE, GameRealm, get_game_realm
+from poe2brain.config import (
+    CN_FILTER_DIR_HELP,
+    DEFAULT_LEAGUE,
+    GameRealm,
+    get_game_realm,
+    get_windows_documents_dir,
+)
 from poe2brain.filters.soundpacks import prepare_filter_audio
 from poe2brain.filters.validator import FilterValidator
 from poe2brain.models.filters import (
@@ -73,7 +80,8 @@ def detect_poe2_filter_dir(
     if plat.startswith("darwin") or plat == "macos":
         return home / "Library" / "Application Support" / "Path of Exile 2"
     if plat.startswith("win"):
-        return home / "Documents" / "My Games" / "Path of Exile 2"
+        documents = get_windows_documents_dir() if home_dir is None else None
+        return (documents or home / "Documents") / "My Games" / "Path of Exile 2"
     return (
         home
         / ".local"
